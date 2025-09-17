@@ -1,0 +1,62 @@
+version: '3.8'
+
+services:
+  # PostgreSQL
+  postgres:
+    image: postgres:15
+    container_name: article_postgres
+    environment:
+      POSTGRES_DB: article_db
+      POSTGRES_USER: article_user
+      POSTGRES_PASSWORD: article_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - article_network
+
+  # Laravel Backend
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: article_backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/var/www/html
+    environment:
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: article_db
+      DB_USERNAME: article_user
+      DB_PASSWORD: article_password
+    depends_on:
+      - postgres
+    networks:
+      - article_network
+
+  # Vue Frontend
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: article_frontend
+    ports:
+      - "3001:3000"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+    networks:
+      - article_network
+
+volumes:
+  postgres_data:
+
+networks:
+  article_network:
+    driver: bridge
