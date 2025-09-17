@@ -13,7 +13,7 @@
 
 1. **Клонируйте репозиторий**
 ```bash
-git clone <ваш-репозиторий>
+git clone https://github.com/ShakhGani/Test-Laravel--Article--Comments.git
 cd <папка-проекта>
 ```
 
